@@ -1,0 +1,21 @@
+name: Build ROM
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: apt-get update && apt-get install -y build-essential libpng-dev
+      - name: Build agbcc
+        run: |
+          git clone https://github.com/pret/agbcc
+          cd agbcc && ./build.sh && ./install.sh ..
+      - name: Compile ROM
+        run: make -j$(nproc)
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokefirered-rom
+          path: pokefirered.gba
